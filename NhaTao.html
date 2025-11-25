@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shop Nhà Táo</title>
+  <style>
+    :root{--accent:#0077ff;--bg:#f3f6fa;--card:#ffffff;--shadow:0 6px 20px rgba(0,0,0,0.08)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif;background:var(--bg);color:#1a1a1a;min-height:100vh}
+
+    /* Header */
+    header{background:#7cfaac;box-shadow:0 2px 8px rgba(0,0,0,0.08);padding:16px 22px;position:sticky;top:0;z-index:20}
+    .topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #005c25;margin-bottom:10px;padding-bottom:6px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#4db8ff);display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:20px}
+    .brand h1{margin:0;font-size:20px}
+
+    .cart-wrap{position:relative}
+    .cart-btn{background:white;border:2px solid #e5e7eb;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:600}
+    .cart-badge{position:absolute;right:-6px;top:-6px;background:#ff3860;color:white;font-weight:700;padding:4px 7px;border-radius:999px;font-size:12px;box-shadow:var(--shadow)}
+
+    /* Layout */
+    .container{padding:22px;max-width:1260px;margin:auto}
+
+    /* Products grid */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;margin-top:22px}
+    .card{background:white;padding:16px;border-radius:14px;box-shadow:var(--shadow);transition:all .25s ease;position:relative;border:1px solid #e5e7eb}
+    .card:hover{transform:translateY(-6px);box-shadow:0 10px 25px rgba(0,0,0,0.15);outline:2px solid var(--accent);}
+    .card img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .meta h3{margin:0;font-size:16px;font-weight:600}
+    .price{font-weight:800;color:#0077ff}
+
+    .btn{background:var(--accent);border:none;padding:10px 14px;border-radius:8px;color:white;cursor:pointer;font-weight:700;width:100%;text-align:center;margin-top:12px;font-size:15px}
+
+    /* Offer Section */
+    .offers{margin-top:28px;padding:16px;background:white;box-shadow:var(--shadow);border-radius:12px;border:1px solid #e5e7eb}
+    .offers h2{margin-top:0}
+
+    /* Popups */
+    .toast{position:fixed;left:50%;transform:translateX(-50%);top:24px;background:#ffffff;padding:14px 20px;border-radius:14px;border:1px solid #e5e7eb;box-shadow:var(--shadow);z-index:40;opacity:0;pointer-events:none;transition:all .36s ease;font-weight:600}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* Cart Modal */
+    .cart-modal{position:fixed;right:16px;top:80px;width:380px;max-height:72vh;background:#ffffff;border-radius:14px;padding:16px;border:1px solid #e5e7eb;box-shadow:var(--shadow);z-index:35;display:none;flex-direction:column;gap:12px}
+    .cart-modal.show{display:flex}
+    .cart-item{display:flex;gap:10px;align-items:center}
+    .cart-item img{width:70px;height:56px;object-fit:cover;border-radius:8px}
+
+    /* Login overlay */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:50}
+    .login{width:420px;background:white;padding:26px;border-radius:16px;box-shadow:0 20px 80px rgba(0,0,0,0.3)}
+    .login h2{margin:0 0 14px 0;font-size:22px;text-align:center}
+    .login label{display:block;margin-top:14px;font-size:14px;color:#333;font-weight:600}
+    .login input{width:100%;padding:12px;border-radius:8px;border:1px solid #d1d5db;margin-top:6px;font-size:15px}
+    #loginBtn{margin-top:20px;width:100%;padding:12px;font-size:16px;border-radius:10px;background:var(--accent);color:white;font-weight:700;border:none;cursor:pointer}
+
+    @media(max-width:680px){
+      .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+      .cart-modal{left:50%;transform:translateX(-50%);right:auto;width:92%}
+      .login{width:92%}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">E</div>
+        <h1>Shop Nhà Táo</h1>
+      </div>
+      <div class="cart-wrap">
+        <button id="cartBtn" class="cart-btn">🛒 Giỏ hàng</button>
+        <div id="cartBadge" class="cart-badge" style="display:none">0</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>Sản phẩm nổi bật</h2>
+    <div class="grid" id="products"></div>
+
+    <div class="offers">
+      <h2>Ưu đãi hôm nay</h2>
+      <ul>
+        <li>🔥 Giảm giá 20% cho đơn hàng trên 1.000.000₫</li>
+        <li>🚚 Miễn phí giao hàng toàn quốc</li>
+        <li>🎁 Tặng kèm phụ kiện cho sản phẩm mới</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Cart Modal -->
+  <aside id="cartModal" class="cart-modal">
+    <h3>Giỏ hàng</h3>
+    <div id="cartList" style="overflow:auto;max-height:50vh"></div>
+    <h3 style="text-align:right">Tổng: <span id="totalPrice">0₫</span></h3>
+    <button id="checkoutNow" class="btn">Thanh toán ngay</button>
+    <button id="closeCart" class="btn" style="background:#ddd;color:#333">Đóng</button>
+  </aside>
+
+  <!-- Login Overlay -->
+  <div id="overlay" class="overlay">
+    <div class="login">
+      <h2>Đăng nhập để tiếp tục</h2>
+      <label for="username">Tài khoản</label>
+      <input id="username" placeholder="user123" />
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" placeholder="••••••" />
+      <button id="loginBtn">Đăng nhập</button>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      {id:1,name:'IPhone 17 Pro Max',price:20990000,img:'https://cdn2.fptshop.com.vn/unsafe/828x0/filters:format(webp):quality(75)/iphone_17_pro_slide_1_c27e78032a.jpg'},
+      {id:2,name:'Tai Nghe AirPods 4',price:2290000,img:'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple-airpods-4-thumb.png'},
+      {id:3,name:'Apple Watch Series 10 ',price:25090000,img:'https://product.hstatic.net/1000283534/product/denbong_1_82200706dac54eb7b5a6e3669eccc1c8_grande.jpg'},
+      {id:4,name:'Loa Bluetooth Boom',price:10290000,img:'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=800'},
+      {id:5,name:'Macbook Air M4',price:42000000,img:'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=800'},
+      {id:6,name:'Macbook Pro M3',price:32000000,img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800'},
+      {id:7,name:'MacOS',price:60000000,img:'https://www.apple.com/newsroom/images/product/os/macos/standard/mac_sierra_homescreen_big.jpg.large.jpg'},
+      {id:8,name:'Apple Magic Mouse',price:1850000,img:'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/h/chuot-apple-magic-mouse-3.png'},
+    ];
+
+    const money=v=>v.toLocaleString('vi-VN')+'₫';
+
+    const productsEl=document.getElementById('products');
+    const toast=document.getElementById('toast');
+    const cartBadge=document.getElementById('cartBadge');
+    const cartBtn=document.getElementById('cartBtn');
+    const cartModal=document.getElementById('cartModal');
+    const cartList=document.getElementById('cartList');
+    const totalPriceEl=document.getElementById('totalPrice');
+    const closeCart=document.getElementById('closeCart');
+    const checkoutNow=document.getElementById('checkoutNow');
+
+    let CART=JSON.parse(localStorage.getItem('cart_v1')||'{}');
+    function saveCart(){localStorage.setItem('cart_v1',JSON.stringify(CART))}
+
+    function renderProducts(){productsEl.innerHTML='';PRODUCTS.forEach(p=>{
+      const card=document.createElement('div');card.className='card';
+      card.innerHTML=`<img src="${p.img}"><div class="meta"><h3>${p.name}</h3><div class="price">${money(p.price)}</div></div><button class="btn" data-id="${p.id}">Thêm vào giỏ</button>`;
+      productsEl.appendChild(card);
+    });
+    document.querySelectorAll('.btn[data-id]').forEach(b=>b.addEventListener('click',e=>addToCart(Number(e.target.dataset.id))));}
+
+    function addToCart(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;CART[id]?CART[id].qty++:CART[id]={...p,qty:1};saveCart();updateCartBadge();showToast(`Đã thêm <strong>${p.name}</strong> vào giỏ hàng!`)}
+
+    function updateCartBadge(){const q=Object.values(CART).reduce((s,i)=>s+i.qty,0);cartBadge.style.display=q>0?'block':'none';cartBadge.textContent=q}
+
+    function renderCart(){cartList.innerHTML='';const items=Object.values(CART);if(items.length===0){cartList.innerHTML='<p>Giỏ hàng trống</p>';totalPriceEl.textContent='0₫';return;}items.forEach(it=>{
+      const el=document.createElement('div');el.className='cart-item';
+      el.innerHTML=`<img src="${it.img}"><div style="flex:1"><b>${it.name}</b><div>${money(it.price)}</div></div><button class="dec" data-id="${it.id}">-</button><span>${it.qty}</span><button class="inc" data-id="${it.id}">+</button>`;
+      cartList.appendChild(el);
+    });
+    cartList.querySelectorAll('.inc').forEach(b=>b.onclick=e=>{CART[e.target.dataset.id].qty++;saveCart();renderCart();updateCartBadge();});
+    cartList.querySelectorAll('.dec').forEach(b=>b.onclick=e=>{const id=e.target.dataset.id;CART[id].qty--;if(CART[id].qty<=0)delete CART[id];saveCart();renderCart();updateCartBadge();});
+    totalPriceEl.textContent=money(items.reduce((s,i)=>s+i.price*i.qty,0));}
+
+    function showToast(html,time=2200){toast.innerHTML=html;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),time)}
+
+    cartBtn.onclick=()=>{cartModal.classList.toggle('show');if(cartModal.classList.contains('show'))renderCart()};
+    closeCart.onclick=()=>cartModal.classList.remove('show');
+
+    checkoutNow.onclick=()=>{CART={};saveCart();updateCartBadge();renderCart();showToast('Bạn đã thanh toán thành công!');cartModal.classList.remove('show')};
+
+    const overlay=document.getElementById('overlay');document.getElementById('loginBtn').onclick=()=>{
+      const u=document.getElementById('username').value.trim();const p=document.getElementById('password').value.trim();
+      if(!u||!p)return showToast('Vui lòng điền đủ thông tin');overlay.style.display='none';showToast('Đăng nhập thành công!');renderProducts();updateCartBadge();};
+
+    renderProducts();updateCartBadge();renderCart();
+  </script>
+</body>
+</html>
